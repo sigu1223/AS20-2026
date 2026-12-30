@@ -67,7 +67,15 @@ välja en särskild funktion för lösenordslagring, exempelvis Argon2id, enligt
 | `crack-hash.sh` | Bash-skriptet som användes i labben med Hashcat. |
 | `pwned.png` | Två utsnitt ur samma skärmbild med slutstatus och resultat. |
 
-## Körinstruktioner för kontroll av inlämningen
+## Så genomförde jag labben
+
+Jag körde båda skripten i terminalen i Kali Linux från mappen `2-mini-hash`.
+Jag använde Python 3 för `safe-hash.py` och Bash för `crack-hash.sh`.
+Python-skriptet skrev ut hashvärdena som jag sparade i `my_passwords.txt`.
+För att bedöma resultatet av Bash-skriptet läste jag av slutstatusen i
+Hashcat och dokumenterade den i `pwned.png`.
+
+## Kontroll av den sparade inlämningen
 
 Öppna en terminal i repots rot och kör följande kommandon i Bash.
 De visar Pythonversionen och räknar raderna i den sparade filen utan att ändra den.
@@ -79,6 +87,7 @@ wc -l < my_passwords.txt
 ```
 
 I min labb var Pythonversionen 3.14.8. Radantalet ska vara **10**.
+Kontrollen startar inget av skripten.
 Eftersom Python-skriptet använder slumpen kan en ny körning ge andra värden.
 Skärmbilden hör till den ursprungliga körningen.
 
