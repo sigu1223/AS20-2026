@@ -21,8 +21,8 @@ def testa_fil(fil):
         print(f"Filen kunde inte skrivas: {fel}")
         return 1
 
-    print("Väntar 3 sekunder innan filen kontrolleras...")
-    time.sleep(3)
+    print("Väntar 30 sekunder innan filen kontrolleras...")
+    time.sleep(30)
     try:
         innehall = fil.read_bytes()
     except FileNotFoundError:
