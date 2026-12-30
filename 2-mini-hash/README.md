@@ -18,8 +18,11 @@ påverkar säkerheten. Jag genomför övningen individuellt.
 
 ### I övningen
 
-Jag använder enbart fiktiva testlösenord som är skapade för labben. De får
-inte vara hämtade från riktiga konton eller återanvändas på någon tjänst.
+I labben använde jag 10 fiktiva testlösenord. Varje lösenord bestod av
+exakt 10 slumpmässigt valda siffror (0–9) och innehöll inga bokstäver
+eller specialtecken. Den här policyn gäller bara för övningen.
+
+Testlösenorden får inte hämtas från riktiga konton eller återanvändas på någon tjänst.
 Innan jag publicerar en skärmbild kontrollerar jag att den inte innehåller
 privata uppgifter, åtkomsttoken eller nycklar.
 
