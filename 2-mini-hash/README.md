@@ -57,7 +57,43 @@ varje kontroll ska kräva en viss mängd tid och minne. Ett salt gör värdena
 unika men ändrar inte hur snabb MD5 är. För en ny tjänst skulle jag därför
 välja en särskild funktion för lösenordslagring, exempelvis Argon2id, enligt
 [OWASP:s rekommendationer för lösenordslagring](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+## Körinstruktioner
 
+Övningen genomfördes i Kali Linux med Python 3, Bash och Hashcat.
+
+### Förberedelser
+
+Jag öppnade terminalen och navigerade till projektmappen.
+
+```bash
+cd ~/kod/as20/2-mini-hash
+```
+
+Därefter kontrollerade jag vilken version av Python som var installerad.
+
+```bash
+python3 --version
+```
+
+### Genomförande
+
+Jag använde följande filer under övningen.
+
+| Fil | Funktion |
+| --- | --- |
+| `safe-hash.py` | Genererar slumpmässiga testlösenord och beräknar deras MD5-hashar. |
+| `my_passwords.txt` | Innehåller de tio genererade hashvärdena, ett per rad. |
+| `crack-hash.sh` | Bash-skript som användes för säkerhetstestet med Hashcat. |
+
+Jag genomförde övningen med egenproducerade testdata enligt den
+lösenordspolicy som beskrivs ovan. Under körningen följde jag
+förloppet i terminalen och kontrollerade slutresultatet när
+körningen var färdig.
+
+### Kontroll av resultat
+
+Jag kontrollerade att samtliga tio hashvärden hade behandlats
+och dokumenterade slutresultatet med en skärmbild.
 ## Resultat från den individuella körningen
 
 Den 30 december 2026 rapporterade Hashcat **10 av 10** i den avslutande
