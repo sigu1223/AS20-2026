@@ -9,7 +9,7 @@ påverkar säkerheten. Jag genomför övningen individuellt.
 ## Testmiljö
 
 - Kali Linux
-- Python 3.14.8 och Bash
+- Python 3.14.8, Bash och Hashcat 7.1.2
 - Git för versionshantering och GitHub för inlämning
 
 ![Terminalen i Kali Linux visar Python 3.14.8](python-version.png)
@@ -57,48 +57,45 @@ varje kontroll ska kräva en viss mängd tid och minne. Ett salt gör värdena
 unika men ändrar inte hur snabb MD5 är. För en ny tjänst skulle jag därför
 välja en särskild funktion för lösenordslagring, exempelvis Argon2id, enligt
 [OWASP:s rekommendationer för lösenordslagring](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
-## Körinstruktioner
 
-Övningen genomfördes i Kali Linux med Python 3, Bash och Hashcat.
+## Filer i övningen
 
-### Förberedelser
-
-Jag öppnade terminalen och navigerade till projektmappen.
-
-```bash
-cd ~/kod/as20/2-mini-hash
-```
-
-Därefter kontrollerade jag vilken version av Python som var installerad.
-
-```bash
-python3 --version
-```
-
-### Genomförande
-
-Jag använde följande filer under övningen.
-
-| Fil | Funktion |
+| Fil | Innehåll |
 | --- | --- |
-| `safe-hash.py` | Genererar slumpmässiga testlösenord och beräknar deras MD5-hashar. |
-| `my_passwords.txt` | Innehåller de tio genererade hashvärdena, ett per rad. |
-| `crack-hash.sh` | Bash-skript som användes för säkerhetstestet med Hashcat. |
+| `safe-hash.py` | Python-skriptet som skapar tio slumpmässiga testlösenord enligt policyn ovan och bara skriver ut deras MD5-värden. |
+| `my_passwords.txt` | De tio hashvärden som hör till den redovisade körningen, ett per rad. |
+| `crack-hash.sh` | Bash-skriptet som användes i labben med Hashcat. |
+| `pwned.png` | Två utsnitt ur samma skärmbild med slutstatus och resultat. |
 
-Jag genomförde övningen med egenproducerade testdata enligt den
-lösenordspolicy som beskrivs ovan. Under körningen följde jag
-förloppet i terminalen och kontrollerade slutresultatet när
-körningen var färdig.
+## Körinstruktioner för kontroll av inlämningen
 
-### Kontroll av resultat
+Öppna en terminal i repots rot och kör följande kommandon i Bash.
+De visar Pythonversionen och räknar raderna i den sparade filen utan att ändra den.
 
-Jag kontrollerade att samtliga tio hashvärden hade behandlats
-och dokumenterade slutresultatet med en skärmbild.
+```bash
+cd 2-mini-hash
+python3 --version
+wc -l < my_passwords.txt
+```
+
+I min labb var Pythonversionen 3.14.8. Radantalet ska vara **10**.
+Eftersom Python-skriptet använder slumpen kan en ny körning ge andra värden.
+Skärmbilden hör till den ursprungliga körningen.
+
 ## Resultat från den individuella körningen
 
-Den 30 december 2026 rapporterade Hashcat **10 av 10** i den avslutande
-körningen. Bilden visar två utsnitt ur samma skärmdump. Det övre visar
-statusen och det nedre visar resultatet. Testlösenord och hashvärden har
-utelämnats.
+Vid mitt första försök kunde Hashcat inte starta testet. Bash-skriptet skrev
+ändå ut ”Allt OK!”. Därför utgår jag från den slutstatus och det antal
+som Hashcat själv rapporterade.
+
+Den 30 december 2026 visade den avslutande körningen **Cracked** och
+**Recovered 10/10** efter 2 minuter och 8 sekunder. Jag har utelämnat
+testlösenorden och hashvärdena från bilden.
 
 ![Slutstatus Cracked och Recovered 10/10 i den individuella körningen](pwned.png)
+
+## Slutsats
+
+Alla tio testlösenord gick att återskapa trots att siffrorna valdes slumpmässigt.
+För riktiga konton skulle jag använda längre, unika lösenord och lagra dem
+med Argon2id och ett eget slumpmässigt salt för varje lösenord.
