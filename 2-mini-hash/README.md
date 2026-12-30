@@ -9,8 +9,10 @@ påverkar säkerheten. Jag genomför övningen individuellt.
 ## Testmiljö
 
 - Kali Linux
-- Python 3 och Bash
+- Python 3.14.8 och Bash
 - Git för versionshantering och GitHub för inlämning
+
+![Terminalen i Kali Linux visar Python 3.14.8](python-version.png)
 
 ## Lösenordspolicy
 
@@ -55,4 +57,9 @@ välja en särskild funktion för lösenordslagring, exempelvis Argon2id, enligt
 
 ## Resultat från den individuella körningen
 
-![Resultatbild från den individuella körningen](pwned.png)
+Den 30 december 2026 rapporterade Hashcat **10 av 10** i den avslutande
+körningen. Bilden visar två utsnitt ur samma skärmdump. Det övre visar
+statusen och det nedre visar resultatet. Testlösenord och hashvärden har
+utelämnats.
+
+![Slutstatus Cracked och Recovered 10/10 i den individuella körningen](pwned.png)
