@@ -1,48 +1,66 @@
 # Övning 3 – Antivirustest i Windows
 
-Jag undersöker hur Microsoft Defender reagerar på EICAR, en standardiserad teststräng för antivirus. Jag jämför vad Python kan läsa efter tre sekunder med vad Defender registrerar i sin händelselogg.
+Jag testade hur Microsoft Defender reagerade på EICAR, en ofarlig teststräng för antivirusprogram. Jag jämförde vad Python kunde läsa från disken med vad Defender registrerade i sin händelselogg.
 
-## Testmiljö
+## Resultat den 30 december 2026
 
-Windows med Microsoft Defender, Python 3.6 eller senare och Windows PowerShell. Skripten använder inbyggda funktioner och Pythons standardbibliotek.
+| Lokal tid | Vad som hände |
+| --- | --- |
+| 04:34:44 | Jag startade `av-test.py`. Skriptet skapade `AS20-EICAR-test.txt` i en tillfällig mapp. |
+| 04:34:59 | Defender registrerade `Virus:DOS/EICAR_Test_File` i händelse **1116**. |
+| Cirka 04:35:14 | Efter 30 sekunder kunde Python fortfarande läsa filen. Innehållet var oförändrat. |
+| 04:35:27 | Defender registrerade åtgärden **Karantän** i händelse **1117**. Åtgärden slutfördes med felkod `0x00000000`. |
 
-Kör bara i en godkänd labbmiljö. EICAR kan utlösa riktiga säkerhetslarm. Låt skyddet vara aktiverat och använd inte en produktionsdator eller en centralt övervakad dator.
+Vid de första försöken hittade jag inga händelser med ID 1116 eller 1117, även när jag ökade väntetiden från 3 till 30 sekunder. Under körningen ovan startade jag också en manuell genomsökning av testfilen i ett andra PowerShell-fönster.
 
-## Körning
+Båda loggposterna gällde samma sökväg. Det gick 28 sekunder mellan upptäckten och den loggade åtgärden. Pythons kontroll hamnade mitt i det intervallet. Att filen gick att läsa efter 30 sekunder räckte därför inte för att avgöra om Defender hade upptäckt den.
 
-Öppna Windows PowerShell i mappen `3-mini-edr`.
+## Kontroll med VirusTotal
+
+Testfilen var 68 byte. Jag kontrollerade filens SHA-256 med `Get-FileHash` och fick samma värde som i Python och [rapporten på VirusTotal](https://www.virustotal.com/gui/file/275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f). Vid kontrollen flaggade **65 av 67** motorer filen.
+
+```text
+275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+```
+
+## Så kör du testet
+
+Använd en godkänd Windows-labbmiljö med Microsoft Defender, Python 3 och Windows PowerShell. Låt skyddet vara aktiverat. EICAR kan utlösa riktiga säkerhetslarm. Öppna PowerShell i mappen `3-mini-edr`.
 
 ```powershell
 python .\av-test.py
 ```
 
-Skriptet kontrollerar operativsystemet och avbryter utanför Windows. Det beräknar SHA-256 för teststrängen och skriver ut en VirusTotal-länk. Länken går till hashens rapport. Skriptet laddar inte upp någon fil.
+Skriptet kontrollerar att datorn kör Windows, beräknar SHA-256 och skriver ut en länk till VirusTotal utan att ladda upp filen. Det skriver testfilen utanför Git-repot, väntar 30 sekunder och kontrollerar om filen går att läsa och har samma innehåll. Python försöker sedan städa bort den tillfälliga mappen.
 
-Python försöker skriva en testfil i en tillfällig mapp utanför repot. Efter tre sekunder kontrollerar skriptet om filen finns kvar och om den fortfarande har samma innehåll. Skriptet städar sedan bort sin tillfälliga mapp. Ett skrivfel kan också inträffa direkt. Defenders logg visar om antiviruset ingrep.
+### Manuell genomsökning vid behov
+
+```powershell
+Get-ChildItem -Path "$env:TEMP\as20-*" -Directory |
+    Get-ChildItem -File -Filter "AS20-EICAR-test.txt" |
+    ForEach-Object {
+        Start-MpScan -ScanType CustomScan -ScanPath $_.FullName -ErrorAction Stop
+    }
+```
+
+Kör kommandot i ett andra PowerShell-fönster medan Python väntar. Det letar efter testfilen i de tillfälliga testmapparna och ber Defender att söka igenom varje träff. När Python har städat bort mappen går det inte längre att hitta filen där.
+
+### Läs Defenders logg
 
 ```powershell
 .\get-telemetry.ps1
 ```
 
-PowerShell visar de fyra senaste händelserna med ID 1116 eller 1117. Läs tidpunkt, händelse-ID och meddelande. Kontrollera att tiden och sökvägen gäller just testet med `AS20-EICAR-test.txt`. Om åtgärden dröjer kan du köra loggskriptet igen.
+Skriptet visar de fyra senaste händelserna med ID 1116 (upptäckt) eller 1117 (åtgärd). Jämför tid, hotnamn och hela sökvägen för att koppla händelserna till rätt test. Kör loggskriptet igen om åtgärden dröjer.
 
 ```powershell
 eventvwr.msc
 ```
 
-Öppnar Loggboken. Följ **Program- och tjänsteloggar → Microsoft → Windows → Windows Defender → Operational** och jämför med PowerShell. Öppna även VirusTotal-länken som Python skrev ut och kontrollera att SHA-256 stämmer.
+Kommandot öppnar Loggboken. Samma händelser finns under **Program- och tjänsteloggar → Microsoft → Windows → Windows Defender → Operational**.
 
-## Testresultat
+## Skärmbilder
 
-| Kontroll | Observation från den egna körningen |
-| --- | --- |
-| Datum och tid för testet | Ej kontrollerat |
-| Filens status vid Pythons kontroll | Ej kontrollerat |
-| Hotnamn i händelse 1116 | Ej kontrollerat |
-| Åtgärd i händelse 1117 | Ej kontrollerat |
-| SHA-256 och resultat på VirusTotal | Ej kontrollerat |
+Den första bilden visar en tidigare körning utan träffar. Därefter visas testet med manuell genomsökning, de två loggposterna och kontrollen på VirusTotal.
 
-Skärmdumpen läggs till efter körningen.
-<!-- Ersätt raden ovan och denna kommentar med följande bild när filen finns.
-![Python, PowerShell, Defender och VirusTotal vid testet](dump.png)
--->
+![Python, PowerShell, Defender-händelserna 1116 och 1117 samt VirusTotal](dump.png)
